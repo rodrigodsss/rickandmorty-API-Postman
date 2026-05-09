@@ -1,0 +1,939 @@
+{
+  "info": {
+    "_postman_id": "rick-morty-portfolio-2024",
+    "name": "🛸 Rick and Morty API — Portfolio Collection",
+    "description": "# 🛸 Rick and Morty API — Automação Completa\n\n**Base URL:** `https://rickandmortyapi.com/api`\n\nEsta collection cobre todos os endpoints públicos da Rick and Morty API, organizada em pastas por recurso. Ideal para demonstração em portfólio de QA/Automação.\n\n## Recursos cobertos\n- 👤 **Characters** — Listar, buscar por ID, múltiplos IDs e filtrar\n- 🌍 **Locations** — Listar, buscar por ID, múltiplos IDs e filtrar\n- 📺 **Episodes** — Listar, buscar por ID, múltiplos IDs e filtrar\n\n## Funcionalidades\n- Variáveis de ambiente/coleção\n- Testes automatizados (status, schema, dados)\n- Pre-request Scripts\n- Paginação\n- Filtros por query params\n\n**Autor:** Portfolio QA Automation\n**API:** https://rickandmortyapi.com",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://rickandmortyapi.com/api",
+      "type": "string"
+    },
+    {
+      "key": "characterId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "locationId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "episodeId",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "👤 Characters",
+      "description": "Endpoints relacionados aos personagens da série Rick and Morty.",
+      "item": [
+        {
+          "name": "GET - Listar Todos os Personagens",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// ✅ Status 200",
+                  "pm.test('Status code é 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// ✅ Content-Type JSON",
+                  "pm.test('Content-Type é application/json', function () {",
+                  "    pm.response.to.have.header('Content-Type');",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                  "});",
+                  "",
+                  "// ✅ Tempo de resposta",
+                  "pm.test('Tempo de resposta menor que 3000ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                  "});",
+                  "",
+                  "// ✅ Schema de paginação",
+                  "pm.test('Resposta contém objeto info de paginação', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('info');",
+                  "    pm.expect(jsonData.info).to.have.property('count');",
+                  "    pm.expect(jsonData.info).to.have.property('pages');",
+                  "    pm.expect(jsonData.info).to.have.property('next');",
+                  "});",
+                  "",
+                  "// ✅ Array de resultados",
+                  "pm.test('Resposta contém array results', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('results');",
+                  "    pm.expect(jsonData.results).to.be.an('array');",
+                  "    pm.expect(jsonData.results.length).to.be.above(0);",
+                  "});",
+                  "",
+                  "// ✅ Schema do primeiro personagem",
+                  "pm.test('Primeiro personagem possui campos obrigatórios', function () {",
+                  "    const character = pm.response.json().results[0];",
+                  "    pm.expect(character).to.have.property('id');",
+                  "    pm.expect(character).to.have.property('name');",
+                  "    pm.expect(character).to.have.property('status');",
+                  "    pm.expect(character).to.have.property('species');",
+                  "    pm.expect(character).to.have.property('gender');",
+                  "    pm.expect(character).to.have.property('origin');",
+                  "    pm.expect(character).to.have.property('location');",
+                  "    pm.expect(character).to.have.property('image');",
+                  "    pm.expect(character).to.have.property('episode');",
+                  "    pm.expect(character).to.have.property('url');",
+                  "    pm.expect(character).to.have.property('created');",
+                  "});",
+                  "",
+                  "// ✅ Salvar total de personagens na variável",
+                  "const count = pm.response.json().info.count;",
+                  "pm.collectionVariables.set('totalCharacters', count);",
+                  "console.log('Total de personagens:', count);"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "console.log('🚀 Buscando lista de personagens...');"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/character",
+              "host": ["{{baseUrl}}"],
+              "path": ["character"]
+            },
+            "description": "Retorna a lista paginada de todos os personagens. Cada página retorna 20 personagens."
+          }
+        },
+        {
+          "name": "GET - Buscar Personagem por ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// ✅ Status 200",
+                  "pm.test('Status code é 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// ✅ Personagem é Rick Sanchez (ID 1)",
+                  "pm.test('Personagem retornado é Rick Sanchez', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.id).to.eql(1);",
+                  "    pm.expect(jsonData.name).to.eql('Rick Sanchez');",
+                  "});",
+                  "",
+                  "// ✅ Status do personagem é válido",
+                  "pm.test('Status do personagem é Alive, Dead ou unknown', function () {",
+                  "    const status = pm.response.json().status;",
+                  "    pm.expect(['Alive', 'Dead', 'unknown']).to.include(status);",
+                  "});",
+                  "",
+                  "// ✅ Gênero é válido",
+                  "pm.test('Gênero do personagem é válido', function () {",
+                  "    const gender = pm.response.json().gender;",
+                  "    pm.expect(['Female', 'Male', 'Genderless', 'unknown']).to.include(gender);",
+                  "});",
+                  "",
+                  "// ✅ Image URL está presente",
+                  "pm.test('URL da imagem está presente', function () {",
+                  "    const image = pm.response.json().image;",
+                  "    pm.expect(image).to.be.a('string');",
+                  "    pm.expect(image).to.include('https://');",
+                  "});",
+                  "",
+                  "// ✅ Array de episódios não está vazio",
+                  "pm.test('Personagem aparece em pelo menos 1 episódio', function () {",
+                  "    const episodes = pm.response.json().episode;",
+                  "    pm.expect(episodes).to.be.an('array');",
+                  "    pm.expect(episodes.length).to.be.above(0);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/character/{{characterId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["character", "{{characterId}}"]
+            },
+            "description": "Retorna um único personagem pelo ID. O ID padrão é 1 (Rick Sanchez)."
+          }
+        },
+        {
+          "name": "GET - Múltiplos Personagens por ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// ✅ Status 200",
+                  "pm.test('Status code é 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// ✅ Retorna array",
+                  "pm.test('Resposta é um array de personagens', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.be.an('array');",
+                  "});",
+                  "",
+                  "// ✅ Retorna exatamente 3 personagens",
+                  "pm.test('Retorna exatamente 3 personagens', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.length).to.eql(3);",
+                  "});",
+                  "",
+                  "// ✅ IDs corretos",
+                  "pm.test('IDs dos personagens correspondem aos solicitados', function () {",
+                  "    const ids = pm.response.json().map(c => c.id);",
+                  "    pm.expect(ids).to.include.members([1, 2, 3]);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/character/1,2,3",
+              "host": ["{{baseUrl}}"],
+              "path": ["character", "1,2,3"]
+            },
+            "description": "Retorna múltiplos personagens passando IDs separados por vírgula."
+          }
+        },
+        {
+          "name": "GET - Filtrar Personagens por Nome",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// ✅ Status 200",
+                  "pm.test('Status code é 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// ✅ Todos os resultados contêm 'Rick' no nome",
+                  "pm.test('Todos os personagens filtrados têm Rick no nome', function () {",
+                  "    const results = pm.response.json().results;",
+                  "    results.forEach(function(character) {",
+                  "        pm.expect(character.name.toLowerCase()).to.include('rick');",
+                  "    });",
+                  "});",
+                  "",
+                  "// ✅ Pelo menos 1 resultado",
+                  "pm.test('Filtro retornou pelo menos 1 resultado', function () {",
+                  "    pm.expect(pm.response.json().results.length).to.be.above(0);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/character?name=rick",
+              "host": ["{{baseUrl}}"],
+              "path": ["character"],
+              "query": [
+                { "key": "name", "value": "rick" }
+              ]
+            },
+            "description": "Filtra personagens pelo nome (case insensitive)."
+          }
+        },
+        {
+          "name": "GET - Filtrar Personagens por Status (Alive)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code é 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Todos os personagens têm status Alive', function () {",
+                  "    const results = pm.response.json().results;",
+                  "    results.forEach(function(character) {",
+                  "        pm.expect(character.status).to.eql('Alive');",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/character?status=alive",
+              "host": ["{{baseUrl}}"],
+              "path": ["character"],
+              "query": [
+                { "key": "status", "value": "alive" }
+              ]
+            },
+            "description": "Filtra personagens pelo status: alive, dead ou unknown."
+          }
+        },
+        {
+          "name": "GET - Filtrar Personagens por Espécie (Human)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code é 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Todos os personagens são da espécie Human', function () {",
+                  "    const results = pm.response.json().results;",
+                  "    results.forEach(function(character) {",
+                  "        pm.expect(character.species).to.eql('Human');",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/character?species=Human",
+              "host": ["{{baseUrl}}"],
+              "path": ["character"],
+              "query": [
+                { "key": "species", "value": "Human" }
+              ]
+            },
+            "description": "Filtra personagens pela espécie."
+          }
+        },
+        {
+          "name": "GET - Filtrar Combinado (Status + Gênero)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code é 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Personagens combinam com filtros status=alive e gender=female', function () {",
+                  "    const results = pm.response.json().results;",
+                  "    results.forEach(function(character) {",
+                  "        pm.expect(character.status).to.eql('Alive');",
+                  "        pm.expect(character.gender).to.eql('Female');",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/character?status=alive&gender=female",
+              "host": ["{{baseUrl}}"],
+              "path": ["character"],
+              "query": [
+                { "key": "status", "value": "alive" },
+                { "key": "gender", "value": "female" }
+              ]
+            },
+            "description": "Filtra personagens combinando múltiplos parâmetros."
+          }
+        },
+        {
+          "name": "GET - Personagem Inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// ✅ Erro esperado 404",
+                  "pm.test('Status code é 404 para ID inexistente', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test('Mensagem de erro está presente', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('error');",
+                  "    pm.expect(jsonData.error).to.eql('Character not found');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/character/99999",
+              "host": ["{{baseUrl}}"],
+              "path": ["character", "99999"]
+            },
+            "description": "Testa o comportamento da API para um ID inexistente. Espera-se HTTP 404."
+          }
+        }
+      ]
+    },
+    {
+      "name": "🌍 Locations",
+      "description": "Endpoints relacionados às localizações do universo Rick and Morty.",
+      "item": [
+        {
+          "name": "GET - Listar Todas as Localizações",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code é 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Resposta contém info e results', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('info');",
+                  "    pm.expect(jsonData).to.have.property('results');",
+                  "});",
+                  "",
+                  "pm.test('Primeira localização possui campos obrigatórios', function () {",
+                  "    const location = pm.response.json().results[0];",
+                  "    pm.expect(location).to.have.property('id');",
+                  "    pm.expect(location).to.have.property('name');",
+                  "    pm.expect(location).to.have.property('type');",
+                  "    pm.expect(location).to.have.property('dimension');",
+                  "    pm.expect(location).to.have.property('residents');",
+                  "    pm.expect(location).to.have.property('url');",
+                  "    pm.expect(location).to.have.property('created');",
+                  "});",
+                  "",
+                  "pm.test('Tempo de resposta menor que 3000ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/location",
+              "host": ["{{baseUrl}}"],
+              "path": ["location"]
+            },
+            "description": "Retorna a lista paginada de todas as localizações."
+          }
+        },
+        {
+          "name": "GET - Buscar Localização por ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code é 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Localização 1 é Earth (C-137)', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.id).to.eql(1);",
+                  "    pm.expect(jsonData.name).to.eql('Earth (C-137)');",
+                  "});",
+                  "",
+                  "pm.test('Lista de residentes não está vazia', function () {",
+                  "    const residents = pm.response.json().residents;",
+                  "    pm.expect(residents).to.be.an('array');",
+                  "    pm.expect(residents.length).to.be.above(0);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/location/{{locationId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["location", "{{locationId}}"]
+            },
+            "description": "Retorna uma localização específica pelo ID."
+          }
+        },
+        {
+          "name": "GET - Múltiplas Localizações por ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code é 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Retorna array com 3 localizações', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.be.an('array');",
+                  "    pm.expect(jsonData.length).to.eql(3);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/location/1,2,3",
+              "host": ["{{baseUrl}}"],
+              "path": ["location", "1,2,3"]
+            },
+            "description": "Retorna múltiplas localizações passando IDs separados por vírgula."
+          }
+        },
+        {
+          "name": "GET - Filtrar Localizações por Nome",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code é 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Todos os resultados contêm Earth no nome', function () {",
+                  "    const results = pm.response.json().results;",
+                  "    results.forEach(function(location) {",
+                  "        pm.expect(location.name.toLowerCase()).to.include('earth');",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/location?name=earth",
+              "host": ["{{baseUrl}}"],
+              "path": ["location"],
+              "query": [
+                { "key": "name", "value": "earth" }
+              ]
+            },
+            "description": "Filtra localizações pelo nome."
+          }
+        },
+        {
+          "name": "GET - Filtrar Localizações por Tipo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code é 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Todos resultados são do tipo Planet', function () {",
+                  "    const results = pm.response.json().results;",
+                  "    results.forEach(function(location) {",
+                  "        pm.expect(location.type).to.eql('Planet');",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/location?type=Planet",
+              "host": ["{{baseUrl}}"],
+              "path": ["location"],
+              "query": [
+                { "key": "type", "value": "Planet" }
+              ]
+            },
+            "description": "Filtra localizações pelo tipo (Planet, Space station, etc)."
+          }
+        },
+        {
+          "name": "GET - Localização Inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code é 404 para ID inexistente', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test('Mensagem de erro está presente', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('error');",
+                  "    pm.expect(jsonData.error).to.eql('Location not found');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/location/99999",
+              "host": ["{{baseUrl}}"],
+              "path": ["location", "99999"]
+            },
+            "description": "Testa o comportamento para ID inexistente. Espera-se HTTP 404."
+          }
+        }
+      ]
+    },
+    {
+      "name": "📺 Episodes",
+      "description": "Endpoints relacionados aos episódios da série Rick and Morty.",
+      "item": [
+        {
+          "name": "GET - Listar Todos os Episódios",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code é 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Resposta contém info e results', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('info');",
+                  "    pm.expect(jsonData).to.have.property('results');",
+                  "});",
+                  "",
+                  "pm.test('Primeiro episódio possui campos obrigatórios', function () {",
+                  "    const episode = pm.response.json().results[0];",
+                  "    pm.expect(episode).to.have.property('id');",
+                  "    pm.expect(episode).to.have.property('name');",
+                  "    pm.expect(episode).to.have.property('air_date');",
+                  "    pm.expect(episode).to.have.property('episode');",
+                  "    pm.expect(episode).to.have.property('characters');",
+                  "    pm.expect(episode).to.have.property('url');",
+                  "    pm.expect(episode).to.have.property('created');",
+                  "});",
+                  "",
+                  "pm.test('Formato do código do episódio é válido (SxxExx)', function () {",
+                  "    const episode = pm.response.json().results[0];",
+                  "    pm.expect(episode.episode).to.match(/^S[0-9]{2}E[0-9]{2}$/);",
+                  "});",
+                  "",
+                  "pm.test('Tempo de resposta menor que 3000ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/episode",
+              "host": ["{{baseUrl}}"],
+              "path": ["episode"]
+            },
+            "description": "Retorna a lista paginada de todos os episódios."
+          }
+        },
+        {
+          "name": "GET - Buscar Episódio por ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code é 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Episódio 1 é Pilot', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.id).to.eql(1);",
+                  "    pm.expect(jsonData.name).to.eql('Pilot');",
+                  "    pm.expect(jsonData.episode).to.eql('S01E01');",
+                  "});",
+                  "",
+                  "pm.test('Lista de personagens no episódio não está vazia', function () {",
+                  "    const characters = pm.response.json().characters;",
+                  "    pm.expect(characters).to.be.an('array');",
+                  "    pm.expect(characters.length).to.be.above(0);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/episode/{{episodeId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["episode", "{{episodeId}}"]
+            },
+            "description": "Retorna um episódio específico pelo ID."
+          }
+        },
+        {
+          "name": "GET - Múltiplos Episódios por ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code é 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Retorna array com 3 episódios', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.be.an('array');",
+                  "    pm.expect(jsonData.length).to.eql(3);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/episode/1,2,3",
+              "host": ["{{baseUrl}}"],
+              "path": ["episode", "1,2,3"]
+            },
+            "description": "Retorna múltiplos episódios passando IDs separados por vírgula."
+          }
+        },
+        {
+          "name": "GET - Filtrar Episódios por Nome",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code é 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Resultados contêm Pilot no nome', function () {",
+                  "    const results = pm.response.json().results;",
+                  "    results.forEach(function(episode) {",
+                  "        pm.expect(episode.name.toLowerCase()).to.include('pilot');",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/episode?name=pilot",
+              "host": ["{{baseUrl}}"],
+              "path": ["episode"],
+              "query": [
+                { "key": "name", "value": "pilot" }
+              ]
+            },
+            "description": "Filtra episódios pelo nome."
+          }
+        },
+        {
+          "name": "GET - Filtrar Episódios por Temporada (S02)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code é 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Todos os episódios são da 2ª temporada', function () {",
+                  "    const results = pm.response.json().results;",
+                  "    results.forEach(function(episode) {",
+                  "        pm.expect(episode.episode).to.match(/^S02E/);",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/episode?episode=S02",
+              "host": ["{{baseUrl}}"],
+              "path": ["episode"],
+              "query": [
+                { "key": "episode", "value": "S02" }
+              ]
+            },
+            "description": "Filtra episódios pelo código de temporada (S01, S02, S03...)."
+          }
+        },
+        {
+          "name": "GET - Episódio Inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code é 404 para ID inexistente', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test('Mensagem de erro está presente', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('error');",
+                  "    pm.expect(jsonData.error).to.eql('Episode not found');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/episode/99999",
+              "host": ["{{baseUrl}}"],
+              "path": ["episode", "99999"]
+            },
+            "description": "Testa o comportamento para ID inexistente. Espera-se HTTP 404."
+          }
+        }
+      ]
+    },
+    {
+      "name": "🔗 Base URL",
+      "description": "Endpoint raiz da API.",
+      "item": [
+        {
+          "name": "GET - Base URL (Todos os Recursos)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code é 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Base URL retorna os 3 recursos disponíveis', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('characters');",
+                  "    pm.expect(jsonData).to.have.property('locations');",
+                  "    pm.expect(jsonData).to.have.property('episodes');",
+                  "});",
+                  "",
+                  "pm.test('URLs dos recursos são válidas', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.characters).to.include('https://');",
+                  "    pm.expect(jsonData.locations).to.include('https://');",
+                  "    pm.expect(jsonData.episodes).to.include('https://');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}",
+              "host": ["{{baseUrl}}"]
+            },
+            "description": "Endpoint raiz que retorna os links para todos os recursos disponíveis na API."
+          }
+        }
+      ]
+    }
+  ]
+}
